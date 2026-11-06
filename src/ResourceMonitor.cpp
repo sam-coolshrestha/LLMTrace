@@ -156,7 +156,7 @@ void monitorRAM()
 
     auto startTime = chrono::steady_clock::now();
 
-    CPUInfo previousCPU = get CPUInfo();
+    CPUInfo previousCPU = getCPUInfo();
 
     while (monitoring)
 {
