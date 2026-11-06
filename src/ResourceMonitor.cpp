@@ -14,6 +14,66 @@ atomic<bool> monitoring(false);
 
 thread monitorThread;
 
+struct CPUInfo
+{
+	long long total;
+	long long idle;
+};
+
+CPUInfo getCPUInfo()
+{
+    ifstream file("/proc/stat");
+
+    string cpuLabel;
+
+    long long user, nice, system;
+    long long idle, iowait, irq;
+    long long softirq, steal;
+
+    file >> cpuLabel
+         >> user
+         >> nice
+         >> system
+         >> idle
+         >> iowait
+         >> irq
+         >> softirq
+         >> steal;
+
+    CPUInfo cpu;
+
+    cpu.idle = idle + iowait;
+
+    cpu.total =
+        user + nice + system +
+        idle + iowait + irq +
+        softirq + steal;
+
+    return cpu;
+}
+
+double calculateCPUUsage(CPUInfo previous, CPUInfo current)
+{
+    long long totalDifference =
+        current.total - previous.total;
+
+    long long idleDifference =
+        current.idle - previous.idle;
+
+    if (totalDifference <= 0)
+    {
+        return 0.0;
+    }
+
+    double cpuUsage =
+        100.0 *
+        (totalDifference - idleDifference) /
+        totalDifference;
+
+    return cpuUsage;
+}
+
+
 
 // Function to read RAM information
 MemoryInfo getMemoryInfo()
@@ -90,14 +150,34 @@ void monitorRAM()
     if (file.tellp() == 0)
     {
         file << "Time_Seconds,Total_RAM_MB,"
-             << "Available_RAM_MB,Used_RAM_MB\n";
+             << "Available_RAM_MB,Used_RAM_MB\n"
+	     << "Used_RAM_MB\n";
     }
 
     auto startTime = chrono::steady_clock::now();
 
+    CPUInfo previousCPU = get CPUInfo();
+
     while (monitoring)
+{
+    this_thread::sleep_for(
+        chrono::seconds(2)
+    );
+
+    if (!monitoring)
     {
-        MemoryInfo memory = getMemoryInfo();
+        break;
+    }
+
+    CPUInfo currentCPU = getCPUInfo();
+
+    double cpuUsage =
+        calculateCPUUsage(previousCPU, currentCPU);
+
+    previousCPU = currentCPU;
+
+    MemoryInfo memory = getMemoryInfo();
+
 
         auto currentTime = chrono::steady_clock::now();
 
@@ -107,6 +187,7 @@ void monitorRAM()
             ).count();
 
         file << elapsedTime << ","
+             << cpuUsage << ","
              << memory.totalMemory / 1024 << ","
              << memory.availableMemory / 1024 << ","
              << memory.usedMemory / 1024
@@ -114,9 +195,7 @@ void monitorRAM()
 
         file.flush();
 
-        this_thread::sleep_for(
-            chrono::seconds(2)
-        );
+        
     }
 
     file.close();
