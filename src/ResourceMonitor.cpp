@@ -136,23 +136,23 @@ void displayMemoryInfo()
 void monitorRAM()
 {
     ofstream file(
-        "logs/memory_monitor.csv",
+        "logs/system_monitor.csv",
         ios::app
     );
 
     if (!file.is_open())
     {
-        cerr << "Failed to open memory_monitor.csv\n";
+        cerr << "Failed to open system_monitor.csv\n";
         monitoring = false;
         return;
     }
 
     if (file.tellp() == 0)
-    {
-        file << "Time_Seconds,Total_RAM_MB,"
-             << "Available_RAM_MB,Used_RAM_MB\n"
-	     << "Used_RAM_MB\n";
-    }
+{
+    file << "Time_Seconds,CPU_Usage_Percent,"
+         << "Total_RAM_MB,Available_RAM_MB,"
+         << "Used_RAM_MB\n";
+}
 
     auto startTime = chrono::steady_clock::now();
 
