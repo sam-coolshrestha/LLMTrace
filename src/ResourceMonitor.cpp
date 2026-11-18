@@ -1,4 +1,4 @@
-
+#include<sstream>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -73,7 +73,38 @@ double calculateCPUUsage(CPUInfo previous, CPUInfo current)
     return cpuUsage;
 }
 
+// Function to read memory pressure from Linux PSI
+double getMemoryPressure(string pressureType)
+{
+    ifstream file("/proc/pressure/memory");
 
+    if (!file.is_open())
+    {
+        cerr << "Unable to read memory pressure information\n";
+        return 0.0;
+    }
+
+    string line;
+
+    while (getline(file, line))
+    {
+        if (line.find(pressureType) == 0)
+        {
+            istringstream stream(line);
+            string value;
+
+            while (stream >> value)
+            {
+                if (value.find("avg10=") == 0)
+                {
+                    return stod(value.substr(6));
+                }
+            }
+        }
+    }
+
+    return 0.0;
+}
 
 // Function to read RAM information
 MemoryInfo getMemoryInfo()
@@ -151,7 +182,9 @@ void monitorRAM()
 {
     file << "Time_Seconds,CPU_Usage_Percent,"
          << "Total_RAM_MB,Available_RAM_MB,"
-         << "Used_RAM_MB\n";
+         << "Used_RAM_MB,"
+	 << "Memory_Some_Avg10,"
+         << "Memory_Full_Avg10\n";
 }
 
     auto startTime = chrono::steady_clock::now();
@@ -177,7 +210,8 @@ void monitorRAM()
     previousCPU = currentCPU;
 
     MemoryInfo memory = getMemoryInfo();
-
+    double memorySome=getMemoryPressure("some");
+    double memoryFull =getMemoryPressure("full");
 
         auto currentTime = chrono::steady_clock::now();
 
@@ -190,8 +224,10 @@ void monitorRAM()
              << cpuUsage << ","
              << memory.totalMemory / 1024 << ","
              << memory.availableMemory / 1024 << ","
-             << memory.usedMemory / 1024
-             << "\n";
+             << memory.usedMemory / 1024 << ","
+	     << memorySome << ","
+             << memoryFull << "\n";
+          
 
         file.flush();
 
