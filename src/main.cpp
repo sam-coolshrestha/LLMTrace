@@ -77,6 +77,7 @@ void executeTask(Task task)
 
     requestData["model"] = "gemma4:e2b";
     requestData["prompt"] = task.prompt;
+    requestData["think"] = false;
     requestData["stream"] = false;
 
     // Limit the maximum generated tokens
