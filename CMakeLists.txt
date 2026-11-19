@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(CURL REQUIRED)
 
 add_executable(llm_trace
+    src/Scheduler.cpp
     src/ResourceMonitor.cpp
     src/main.cpp
 )

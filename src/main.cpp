@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <string>
 #include <fstream>
@@ -9,7 +10,7 @@
 
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
-
+#include "Scheduler.hpp"
 #include "Task.hpp"
 #include "ResourceMonitor.hpp"
 
@@ -325,6 +326,43 @@ int main()
     tasks.push_back(t1);
     tasks.push_back(t2);
     tasks.push_back(t3);
+
+// ================= ROUND ROBIN SIMULATION =================
+
+int timeQuantum = 25;
+
+vector<RRSlice> rrSchedule =
+    generateRoundRobin(tasks, timeQuantum);
+
+// Save Round Robin schedule to CSV
+ofstream rrFile(
+    "logs/round_robin_trace.csv",
+    ios::trunc
+);
+
+if (rrFile.is_open())
+{
+    rrFile << "Task_ID,Slice_Number,Tokens_Allocated,"
+           << "Remaining_Tokens\n";
+
+    for (const RRSlice& slice : rrSchedule)
+    {
+        rrFile << slice.taskId << ","
+               << slice.sliceNumber << ","
+               << slice.tokensAllocated << ","
+               << slice.remainingTokens << "\n";
+    }
+
+    rrFile.close();
+
+    cout << "\nRound Robin trace saved to "
+         << "logs/round_robin_trace.csv\n";
+}
+else
+{
+    cerr << "Unable to create Round Robin trace file\n";
+}
+
 
 
     cout << "\n========== WORKLOAD GENERATED ==========\n";
