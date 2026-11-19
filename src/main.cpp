@@ -15,7 +15,7 @@
 #include "ResourceMonitor.hpp"
 #include "PriorityScheduler.hpp"
 #include "Comparison.hpp"
-
+#include "AdmissionController.hpp"
 
 using namespace std;
 using json = nlohmann::json;
@@ -329,6 +329,22 @@ int main()
     tasks.push_back(t1);
     tasks.push_back(t2);
     tasks.push_back(t3);
+
+// Phase 6.1: Task Memory Estimation
+cout << "\n========== TASK MEMORY ESTIMATES ==========\n";
+
+for (const Task& task : tasks)
+{
+    double estimatedMemory = estimateTaskMemoryMB(task);
+
+    cout << "Task " << task.id
+         << " (" << task.type << ")"
+         << " | Max Tokens: " << task.maxTokens
+         << " | Estimated Memory: "
+         << estimatedMemory << " MB\n";
+}
+
+cout << "========================================\n";
 
 
 // ================= PRIORITY SCHEDULING =================
