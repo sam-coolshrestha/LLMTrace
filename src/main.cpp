@@ -300,7 +300,7 @@ int main()
         "Interactive",
         "Explain FCFS scheduling in 2 sentences.",
         3,
-        50,
+        150,
         0.0
     };
 
@@ -310,7 +310,7 @@ int main()
         "Long Generation",
         "Explain CPU scheduling algorithms in simple language.",
         1,
-        150,
+        350,
         1.0
     };
 
@@ -320,7 +320,7 @@ int main()
         "Background",
         "Summarize the concept of deadlock in operating systems.",
         2,
-        100,
+        250,
         2.0
     };
 
