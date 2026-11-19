@@ -13,6 +13,7 @@
 #include "Scheduler.hpp"
 #include "Task.hpp"
 #include "ResourceMonitor.hpp"
+#include "PriorityScheduler.hpp"
 
 using namespace std;
 using json = nlohmann::json;
@@ -296,7 +297,7 @@ int main()
         1,
         "Interactive",
         "Explain FCFS scheduling in 2 sentences.",
-        1,
+        3,
         50,
         0.0
     };
@@ -306,7 +307,7 @@ int main()
         2,
         "Long Generation",
         "Explain CPU scheduling algorithms in simple language.",
-        2,
+        1,
         150,
         1.0
     };
@@ -316,7 +317,7 @@ int main()
         3,
         "Background",
         "Summarize the concept of deadlock in operating systems.",
-        3,
+        2,
         100,
         2.0
     };
@@ -326,6 +327,41 @@ int main()
     tasks.push_back(t1);
     tasks.push_back(t2);
     tasks.push_back(t3);
+
+
+// ================= PRIORITY SCHEDULING =================
+
+vector<Task> prioritySchedule =
+    generatePrioritySchedule(tasks);
+
+// Save Priority Scheduling trace to CSV
+ofstream priorityFile(
+    "logs/priority_trace.csv",
+    ios::trunc
+);
+
+if (priorityFile.is_open())
+{
+    priorityFile << "Task_ID,Task_Type,Priority,Arrival_Time\n";
+
+    for (const Task& task : prioritySchedule)
+    {
+        priorityFile << task.id << ","
+                    << task.type << ","
+                    << task.priority << ","
+                    << task.arrivalTime << "\n";
+    }
+
+    priorityFile.close();
+
+    cout << "\nPriority trace saved to "
+         << "logs/priority_trace.csv\n";
+}
+else
+{
+    cerr << "Unable to create Priority trace file\n";
+}
+
 
 // ================= ROUND ROBIN SIMULATION =================
 

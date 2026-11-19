@@ -11,6 +11,7 @@ add_executable(llm_trace
     src/Scheduler.cpp
     src/ResourceMonitor.cpp
     src/main.cpp
+    src/PriorityScheduler.cpp
 )
 
 target_link_libraries(llm_trace
