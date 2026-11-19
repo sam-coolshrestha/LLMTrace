@@ -368,21 +368,105 @@ int main()
     }
 
 
-    // Start RAM background monitoring
-	startMemoryMonitoring();
+    // Start RAM and CPU background monitoring
+startMemoryMonitoring();
 
+cout << "\n========== EXECUTION STARTED ==========\n";
 
-// Execute tasks sequentially
-	cout << "\n========== EXECUTION STARTED ==========\n";
+// Start scheduler clock
+auto schedulerStart = chrono::steady_clock::now();
 
-for (const Task& task : tasks)
+// Open scheduling metrics CSV
+ofstream schedulingFile(
+    "logs/scheduling_metrics.csv",
+    ios::app
+);
+
+// Add header if file is empty
+if (schedulingFile.tellp() == 0)
 {
-    executeTask(task);
+    schedulingFile
+        << "Algorithm,Task_ID,Arrival_Time,"
+        << "Start_Time,Completion_Time,"
+        << "Waiting_Time,Turnaround_Time,"
+        << "Response_Time\n";
 }
 
+// FCFS execution
+for (const Task& task : tasks)
+{
+    // Wait until task's simulated arrival time
+    auto arrivalPoint = schedulerStart +
+        chrono::duration_cast<chrono::steady_clock::duration>(
+            chrono::duration<double>(task.arrivalTime)
+        );
 
-	// Stop RAM background monitoring
-	stopMemoryMonitoring();
+    this_thread::sleep_until(arrivalPoint);
+
+    // Record actual task start time
+    auto taskStart = chrono::steady_clock::now();
+
+    double startTime =
+        chrono::duration<double>(
+            taskStart - schedulerStart
+        ).count();
+
+    // Execute LLM inference
+    executeTask(task);
+
+    // Record completion time
+    auto taskEnd = chrono::steady_clock::now();
+
+    double completionTime =
+        chrono::duration<double>(
+            taskEnd - schedulerStart
+        ).count();
+
+    // Calculate scheduling metrics
+    double waitingTime =
+        startTime - task.arrivalTime;
+
+    double turnaroundTime =
+        completionTime - task.arrivalTime;
+
+    double responseTime =
+        startTime - task.arrivalTime;
+
+    // Display scheduling metrics
+    cout << "\n========== SCHEDULING METRICS ==========\n";
+
+    cout << "Algorithm: FCFS\n";
+
+    cout << "Task ID: "
+         << task.id << "\n";
+
+    cout << "Waiting Time: "
+         << waitingTime << " seconds\n";
+
+    cout << "Turnaround Time: "
+         << turnaroundTime << " seconds\n";
+
+    cout << "Response Time: "
+         << responseTime << " seconds\n";
+
+    // Save metrics
+    schedulingFile
+        << "FCFS,"
+        << task.id << ","
+        << task.arrivalTime << ","
+        << startTime << ","
+        << completionTime << ","
+        << waitingTime << ","
+        << turnaroundTime << ","
+        << responseTime << "\n";
+
+    schedulingFile.flush();
+}
+
+schedulingFile.close();
+
+// Stop resource monitoring
+stopMemoryMonitoring();
 
 
 
