@@ -14,6 +14,8 @@
 #include "Task.hpp"
 #include "ResourceMonitor.hpp"
 #include "PriorityScheduler.hpp"
+#include "Comparison.hpp"
+
 
 using namespace std;
 using json = nlohmann::json;
@@ -440,6 +442,9 @@ else
              << " -> Arrival Time: "
              << task.arrivalTime << "\n";
     }
+
+// Compare FCFS, Round Robin, and Priority Scheduling
+compareSchedulers(tasks);
 
 
     // Start RAM and CPU background monitoring

@@ -12,6 +12,7 @@ add_executable(llm_trace
     src/ResourceMonitor.cpp
     src/main.cpp
     src/PriorityScheduler.cpp
+    src/Comparison.cpp
 )
 
 target_link_libraries(llm_trace
