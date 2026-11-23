@@ -334,62 +334,9 @@ int main()
 
 
 
-// ==========================================
-// PHASE 6.3: ADMISSION POLICY TESTING
-// ==========================================
-
-cout << "\n========== PHASE 6.3 POLICY TEST ==========\n";
-
-if (!tasks.empty())
-{
-    const Task& testTask = tasks[0];
-
-    // Test 1: Normal admission
-    AdmissionResult admitTest = checkAdmission(
-        testTask,
-        1024.0,     // RAM safety reserve
-        2000.0      // Maximum task memory
-    );
-
-    cout << "\n--- TEST 1: NORMAL CONDITIONS ---\n";
-    cout << "Task: " << testTask.id << "\n";
-    cout << "Decision: "
-         << decisionToString(admitTest.decision) << "\n";
-    cout << "Reason: " << admitTest.reason << "\n";
 
 
-    // Test 2: Force a DEFER decision for policy testing
-    AdmissionResult deferTest = checkAdmission(
-        testTask,
-        100000000.0,  // Artificially high safety reserve
-        2000.0
-    );
-
-    cout << "\n--- TEST 2: INSUFFICIENT MEMORY ---\n";
-    cout << "Task: " << testTask.id << "\n";
-    cout << "Decision: "
-         << decisionToString(deferTest.decision) << "\n";
-    cout << "Reason: " << deferTest.reason << "\n";
-
-
-    // Test 3: Force a REJECT decision for policy testing
-    AdmissionResult rejectTest = checkAdmission(
-        testTask,
-        1024.0,
-        1.0             // Artificially low hard memory limit
-    );
-
-    cout << "\n--- TEST 3: HARD MEMORY LIMIT ---\n";
-    cout << "Task: " << testTask.id << "\n";
-    cout << "Decision: "
-         << decisionToString(rejectTest.decision) << "\n";
-    cout << "Reason: " << rejectTest.reason << "\n";
-}
-
-cout << "\n=========================================\n";
-
-
-
+    
 
 // Phase 6.1: Task Memory Estimation
 cout << "\n========== TASK MEMORY ESTIMATES ==========\n";
@@ -548,6 +495,12 @@ if (schedulingFile.tellp() == 0)
         << "Response_Time\n";
 }
 
+int admittedCount = 0;
+int deferredCount = 0;
+int rejectedCount = 0;
+
+cout << "\n========== RESOURCE-AWARE EXECUTION ==========\n";
+
 // FCFS execution
 for (const Task& task : tasks)
 {
@@ -567,8 +520,36 @@ for (const Task& task : tasks)
             taskStart - schedulerStart
         ).count();
 
-    // Execute LLM inference
+    AdmissionResult admission = checkAdmission(task);
+
+cout << "\n========== ADMISSION CHECK ==========\n";
+cout << "Task ID: " << task.id << "\n";
+cout << "Task Type: " << task.type << "\n";
+cout << "Estimated RAM: " << admission.estimatedTaskRAM << " MB\n";
+cout << "Available RAM: " << admission.availableRAM << " MB\n";
+cout << "Decision: " << decisionToString(admission.decision) << "\n";
+cout << "Reason: " << admission.reason << "\n";
+
+if (admission.decision == AdmissionDecision::ADMIT)
+{
+    cout << "Task admitted. Sending to Ollama...\n";
+    admittedCount++;
+
     executeTask(task);
+}
+else if (admission.decision == AdmissionDecision::DEFER)
+{
+    cout << "Task deferred. Ollama will not be called.\n";
+    deferredCount++;
+}
+else if (admission.decision == AdmissionDecision::REJECT)
+{
+    cout << "Task rejected. Ollama will not be called.\n";
+    rejectedCount++;
+}
+
+cout << "==================================\n";
+
 
     // Record completion time
     auto taskEnd = chrono::steady_clock::now();
@@ -620,6 +601,12 @@ for (const Task& task : tasks)
 }
 
 schedulingFile.close();
+
+cout << "\n========== ADMISSION SUMMARY ==========\n";
+cout << "Admitted: " << admittedCount << "\n";
+cout << "Deferred: " << deferredCount << "\n";
+cout << "Rejected: " << rejectedCount << "\n";
+cout << "===================================\n";
 
 // Stop resource monitoring
 stopMemoryMonitoring();
