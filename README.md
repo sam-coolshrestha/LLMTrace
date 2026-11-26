@@ -1,6 +1,7 @@
 # LLMTrace
 ### LLM Inference Resource Management and Automated Incident Diagnosis
 
+
 LLMTrace is a Linux-based system project developed in C++17 that focuses on simulating workload scheduling, monitoring system resources during Large Language Model (LLM) inference, and analyzing performance metrics.
 
 The project integrates a locally running LLM through Ollama and explores how operating system concepts such as CPU scheduling, multithreading, memory management, and resource monitoring can be applied to LLM workloads.
