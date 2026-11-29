@@ -6,6 +6,7 @@ LLMTrace is a Linux-based system project developed in C++17 that focuses on simu
 
 The project integrates a locally running LLM through Ollama and explores how operating system concepts such as CPU scheduling, multithreading, memory management, and resource monitoring can be applied to LLM workloads.
 
+
 ---
 
 ## Project Objectives
