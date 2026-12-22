@@ -18,6 +18,7 @@ The project integrates a locally running LLM through Ollama and explores how ope
 
 ---
 
+
 ## Tech Stack
 
 | Technology | Purpose |
